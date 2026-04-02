@@ -1,0 +1,201 @@
+import { useState } from "react";
+import "./styles.css";
+
+// ===== FORMATOS =====
+const formatosFolha = {
+  "48x33": { largura: 480, altura: 330 },
+  "F9": { largura: 220, altura: 320 },
+  "F8": { largura: 240, altura: 330 },
+  "56x32": { largura: 560, altura: 320 },
+  "66x33": { largura: 660, altura: 330 },
+  "70x33": { largura: 700, altura: 330 }
+};
+
+const formatosFinais = {
+  A4: { largura: 210, altura: 297 },
+  CARTA: { largura: 216, altura: 279 },
+  A3: { largura: 297, altura: 420 }
+};
+
+// ===== CORES =====
+const coresMap = {
+  "4x0": 1,
+  "4x4": 2,
+  "1x0": 1,
+  "1x1": 2
+};
+
+// ===== FUNÇÃO =====
+function calcularAproveitamento(folha, final) {
+  const f = formatosFolha[folha];
+  const p = formatosFinais[final];
+
+  if (!f || !p) return 0;
+
+  const normal = Math.floor(f.largura / p.largura) * Math.floor(f.altura / p.altura);
+  const girado = Math.floor(f.largura / p.altura) * Math.floor(f.altura / p.largura);
+
+  return Math.max(normal, girado);
+}
+
+// ===== APP =====
+export default function App() {
+  const [folhas, setFolhas] = useState(0);
+  const [formatoFolha, setFormatoFolha] = useState("48x33");
+  const [formatoFinal, setFormatoFinal] = useState("A4");
+  const [cores, setCores] = useState("4x0");
+
+  const aproveitamento = calcularAproveitamento(formatoFolha, formatoFinal);
+  const lados = coresMap[cores] || 1;
+  const clicks = (folhas || 0) * aproveitamento * lados;
+
+  return (
+    <div className="container">
+      <div className="card">
+        <h1 className="title">DPrint</h1>
+        <p className="subtitle">Calculadora de Impressão</p>
+
+        <input
+          type="number"
+          placeholder="Quantidade de folhas"
+          className="input"
+          value={folhas}
+          onChange={(e) => setFolhas(Number(e.target.value))}
+        />
+
+        <select
+          className="input"
+          value={formatoFolha}
+          onChange={(e) => setFormatoFolha(e.target.value)}
+        >
+          {Object.keys(formatosFolha).map((f) => (
+            <option key={f} value={f}>{f}</option>
+          ))}
+        </select>
+
+        <select
+          className="input"
+          value={formatoFinal}
+          onChange={(e) => setFormatoFinal(e.target.value)}
+        >
+          {Object.keys(formatosFinais).map((f) => (
+            <option key={f} value={f}>{f}</option>
+          ))}
+        </select>
+
+        <select
+          className="input"
+          value={cores}
+          onChange={(e) => setCores(e.target.value)}
+        >
+          <option value="4x0">4x0</option>
+          <option value="4x4">4x4</option>
+          <option value="1x0">1x0</option>
+          <option value="1x1">1x1</option>
+        </select>
+
+        <div className="result">
+          <p>
+            Aproveitamento: <strong>{aproveitamento}</strong>
+          </p>
+          <p className="clicks">{clicks} clicks</p>
+        </div>
+
+        <button
+          className="button"
+          onClick={() => alert(`Total de clicks: ${clicks}`)}
+        >
+          Calcular
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ================= CSS (styles.css) ================= */
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #020617, #0f172a);
+}
+
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  backdrop-filter: blur(10px);
+  padding: 25px;
+  border-radius: 20px;
+  width: 100%;
+  max-width: 380px;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+}
+
+.title {
+  text-align: center;
+  color: #38bdf8;
+  margin: 0;
+  font-size: 28px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #94a3b8;
+  margin-bottom: 20px;
+}
+
+.input {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.08);
+  color: white;
+}
+
+/* CORREÇÃO DROPDOWN */
+.input option {
+  background: #0f172a;
+  color: white;
+}
+
+.input:focus {
+  outline: none;
+  border-color: #38bdf8;
+}
+
+.result {
+  text-align: center;
+  color: #cbd5f5;
+  margin: 20px 0;
+}
+
+.clicks {
+  font-size: 28px;
+  font-weight: bold;
+  color: #22c55e;
+}
+
+.button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #38bdf8, #2563eb);
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(56,189,248,0.4);
+}
